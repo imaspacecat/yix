@@ -12,6 +12,10 @@
       id = 0;
       name = "spacecat";
       isDefault = true;
+      search = {
+        force = true;
+        default = "ddg";
+      };
       sine = {
         enable = true;
         mods = [

@@ -29,6 +29,7 @@
       ./home/app/kicad/kicad.nix
       ./home/app/limusic.nix
       ./home/app/obsidian.nix
+      ./home/app/signal.nix
       ./home/app/urxvt.nix
       ./home/app/zen.nix
       #./home/app/quartus.nix
