@@ -1,11 +1,15 @@
-{ ... }:
-
+let
+  colors = {
+    background = "#222222";
+    foreground = "#ffffff";
+  };
+in
 {
   services.dunst = {
     enable = true;
 
     settings = {
-      global = {
+      global = colors // {
         monitor = 0;
         follow = "mouse";
         width = 600;
@@ -29,32 +33,15 @@
         frame_width = 1;
         frame_color = "#ffffff";
         corner_radius = 0;
-        background = "#222222";
-        foreground = "#ffffff";
 
         mouse_left_click = "do_action, close_current";
         mouse_middle_click = "close_current";
         mouse_right_click = "close_current";
       };
 
-      urgency_low = {
-        background = "#222222";
-        foreground = "#ffffff";
-        timeout = 3;
-      };
-
-      urgency_normal = {
-        background = "#222222";
-        foreground = "#ffffff";
-        timeout = 5;
-      };
-
-      urgency_critical = {
-        background = "#222222";
-        foreground = "#ffffff";
-        frame_color = "#ffffff";
-        timeout = 0;
-      };
+      urgency_low = colors // { timeout = 3; };
+      urgency_normal = colors // { timeout = 5; };
+      urgency_critical = colors // { timeout = 0; frame_color = "#ffffff"; };
     };
   };
 }

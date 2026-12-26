@@ -7,8 +7,6 @@ update_titles() {
 }
 
 update_titles
-i3-msg -m -t subscribe '["window", "workspace"]' | while IFS= read -r event; do
-  if jq -e '.success == true or .change == "focus" or .change == "new" or .change == "empty"' <<< "$event" >/dev/null; then
-    update_titles
-  fi
-done
+i3-msg -m -t subscribe '["window", "workspace"]' |
+  jq --unbuffered -c 'select(.change == "focus" or .change == "new" or .change == "empty")' |
+  while IFS= read -r _event; do update_titles; done

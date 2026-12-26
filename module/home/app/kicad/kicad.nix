@@ -1,11 +1,7 @@
 { pkgs, ... }:
 
 let
-  kbplacer = pkgs.lib.makeOverridable (
-    {
-      addonPath ? "addon.zip",
-      python3 ? pkgs.python3,
-    }:
+  kbplacer = pkgs.kicad.callPackage ({ addonPath, ... }:
     pkgs.linkFarm "kicadaddon-kbplacer-0.19" [
       {
         name = addonPath;
@@ -17,11 +13,7 @@ let
     ]
   ) { };
 
-  jlcpcb-tools = pkgs.lib.makeOverridable (
-    {
-      addonPath ? "addon.zip",
-      python3 ? pkgs.python3,
-    }:
+  jlcpcb-tools = pkgs.kicad.callPackage ({ addonPath, ... }:
     pkgs.runCommand "kicadaddon-jlcpcb-tools-2026.04.03"
       {
         src = pkgs.fetchurl {

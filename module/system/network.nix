@@ -1,12 +1,17 @@
 { config, ... }:
 
+let
+  ipv4 = {
+    method = "auto";
+    dns = "1.1.1.1;1.0.0.1;";
+    ignore-auto-dns = "true";
+  };
+in
 {
   networking.nameservers = [
     "1.1.1.1"
     "1.0.0.1"
   ];
-
-  networking.networkmanager.dns = "systemd-resolved";
 
   services.resolved.enable = true;
 
@@ -33,11 +38,7 @@
           identity = "$net2_identity";
           password = "$net2_password";
         };
-        ipv4 = {
-          method = "auto";
-          dns = "1.1.1.1;1.0.0.1;";
-          ignore-auto-dns = "true";
-        };
+        inherit ipv4;
       };
 
       apartment = {
@@ -55,20 +56,11 @@
           key-mgmt = "wpa-psk";
           psk = "$apartment_password";
         };
-        ipv4 = {
-          method = "auto";
-          dns = "1.1.1.1;1.0.0.1;";
-          ignore-auto-dns = "true";
-        };
+        inherit ipv4;
         ipv6 = {
           method = "disabled";
         };
       };
     };
-  };
-
-  systemd.services."NetworkManager-ensure-profiles" = {
-    after = [ "sops-nix.service" ];
-    wants = [ "sops-nix.service" ];
   };
 }

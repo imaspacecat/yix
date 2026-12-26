@@ -1,34 +1,26 @@
 { pkgs, host, ... }:
 
 let
-  screenshot-script = pkgs.writeShellApplication {
-    name = "screenshot";
-    runtimeInputs = with pkgs; [
-      coreutils
-      maim
-      xclip
-    ];
-    text = builtins.readFile ../../../scripts/screenshot;
-  };
-
-  cpd-script = pkgs.writeShellApplication {
-    name = "cpd";
-    runtimeInputs = with pkgs; [
-      coreutils
-      findutils
-      xclip
-    ];
-    text = builtins.readFile ../../../scripts/cpd;
+  script = name: tool: pkgs.writeShellApplication {
+    inherit name;
+    runtimeInputs = [ pkgs.coreutils tool pkgs.xclip ];
+    text = builtins.readFile (../../../scripts + "/${name}");
   };
 in
 {
   home.packages = [
-    cpd-script
-    screenshot-script
+    (script "cpd" pkgs.findutils)
+    (script "screenshot" pkgs.maim)
   ];
 
   programs.bash = {
     enable = true;
+    initExtra = ''
+      fv() {
+        local file
+        file=$(fzf) && vim -- "$file"
+      }
+    '';
     shellAliases = {
       shell = "nix-shell";
       ll = "ls -la";
@@ -36,7 +28,6 @@ in
       rem = "reminders";
       hourly = "hourly-reminder";
       update = "sudo nixos-rebuild switch --flake .#${host}";
-      fv = "vim \$(fzf)";
       cb = "xclip -sel clipboard";
       ocaml = "utop";
     };

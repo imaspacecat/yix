@@ -1,15 +1,21 @@
 let
   autoTabDiscardId = "{c2c003ee-bd69-42a2-b0e9-6f34222cb046}";
-  meetingSites = [
+  extension = slug: {
+    installation_mode = "force_installed";
+    install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+  };
+  screenShareSites = [
     "https://meet.google.com"
     "https://zoom.us"
     "https://*.zoom.us"
-    "https://gov.teams.microsoft.us"
     "https://www.meritfirst.us"
     "https://meritfirst.us"
-    "https://www.loom.com"
     "https://codesignal.com"
     "https://*.codesignal.com"
+  ];
+  meetingSites = screenShareSites ++ [
+    "https://gov.teams.microsoft.us"
+    "https://www.loom.com"
   ];
 in
 {
@@ -20,31 +26,12 @@ in
       "https://zoomgov.com"
     ];
     ExtensionSettings = {
-      "{bc16b6e3-4935-42b3-bff7-b65b49434857}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/amoled-black/latest.xpi";
-      };
-      "uBlock0@raymondhill.net" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
-        private_browsing = true;
-      };
-      "myallychou@gmail.com" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/youtube-recommended-videos/latest.xpi";
-      };
-      "{08ed11c3-efeb-4275-8887-5b1fc9dfc183}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/terrakok-fuzzytabs/latest.xpi";
-      };
-      "${autoTabDiscardId}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/auto-tab-discard/latest.xpi";
-      };
-      "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/vimium-ff/latest.xpi";
-      };
+      "{bc16b6e3-4935-42b3-bff7-b65b49434857}" = extension "amoled-black";
+      "uBlock0@raymondhill.net" = extension "ublock-origin" // { private_browsing = true; };
+      "myallychou@gmail.com" = extension "youtube-recommended-videos";
+      "{08ed11c3-efeb-4275-8887-5b1fc9dfc183}" = extension "terrakok-fuzzytabs";
+      "${autoTabDiscardId}" = extension "auto-tab-discard";
+      "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = extension "vimium-ff";
     };
     "3rdparty".Extensions."${autoTabDiscardId}" = {
       period = 60;
@@ -60,15 +47,7 @@ in
     Permissions = {
       Camera.Allow = meetingSites;
       Microphone.Allow = meetingSites;
-      ScreenShare.Allow = [
-        "https://codesignal.com"
-        "https://*.codesignal.com"
-        "https://meet.google.com"
-        "https://zoom.us"
-        "https://*.zoom.us"
-        "https://www.meritfirst.us"
-        "https://meritfirst.us"
-      ];
+      ScreenShare.Allow = screenShareSites;
     };
   };
 }

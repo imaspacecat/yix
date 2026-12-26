@@ -6,21 +6,13 @@ let
     ps.pygobject3
   ]);
 
-  yaziFileManager = pkgs.writeShellApplication {
-    name = "yazi-file-manager";
-    runtimeInputs = [ python ];
-    text = ''
-      exec python3 ${../../../scripts/yazi-file-manager} ${pkgs.rxvt-unicode}/bin/urxvt ${config.home.profileDirectory}/bin/yazi
-    '';
-  };
-
   yaziFileManagerService = pkgs.writeTextFile {
     name = "yazi-file-manager-service";
     destination = "/share/dbus-1/services/org.freedesktop.FileManager1.service";
     text = ''
       [D-BUS Service]
       Name=org.freedesktop.FileManager1
-      Exec=${yaziFileManager}/bin/yazi-file-manager
+      Exec=${python}/bin/python3 ${../../../scripts/yazi-file-manager} ${pkgs.rxvt-unicode}/bin/urxvt ${config.home.profileDirectory}/bin/yazi
     '';
   };
 in
@@ -34,7 +26,6 @@ in
 
   programs.yazi = {
     enable = true;
-    enableBashIntegration = true;
 
     extraPackages = with pkgs; [
       exiftool
@@ -58,7 +49,6 @@ in
     genericName = "File Manager";
     exec = "urxvt -name yazi -e yazi %u";
     mimeType = [ "inode/directory" ];
-    terminal = false;
     icon = "yazi";
     categories = [
       "System"
@@ -69,8 +59,6 @@ in
 
   xdg.mimeApps = {
     enable = true;
-    defaultApplications = {
-      "inode/directory" = [ "yazi.desktop" ];
-    };
+    defaultApplications."inode/directory" = [ "yazi.desktop" ];
   };
 }

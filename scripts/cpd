@@ -8,18 +8,14 @@ while getopts "r" opt; do
 done
 shift $((OPTIND - 1))
 
-if [ $# -eq 0 ]; then
-  find . -maxdepth 1 -type f -exec tail -n +1 {} + | xclip -selection clipboard
-else
-  for arg in "$@"; do
-    if [ -d "$arg" ]; then
-      if [ "$recursive" = true ]; then
-        find "$arg" -type f -exec tail -n +1 {} +
-      else
-        find "$arg" -maxdepth 1 -type f -exec tail -n +1 {} +
-      fi
-    else
-      tail -n +1 "$arg"
-    fi
-  done | xclip -selection clipboard
-fi
+if (( $# == 0 )); then set -- .; fi
+depth=()
+if [[ "$recursive" == false ]]; then depth=(-maxdepth 1); fi
+for arg in "$@"; do
+  if [[ -d "$arg" ]]; then
+    [[ "$arg" == -* ]] && arg="./$arg"
+    find "$arg" "${depth[@]}" -type f -exec tail -n +1 -- {} +
+  else
+    tail -n +1 -- "$arg"
+  fi
+done | xclip -selection clipboard

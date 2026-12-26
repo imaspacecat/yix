@@ -32,9 +32,6 @@
     force = true;
     text = ''
       [Parameters]
-      default_view = calendar
-      default_calendar_view = monthly
-      split_screen = Yes
       right_pane_percentage = 30
       journal_header = TASKS
       show_calendar_borders = Yes
@@ -43,33 +40,23 @@
       minimal_weekend_indicator = No
       show_current_time = Yes
       show_moon_phases = Yes
-      show_keybindings = Yes
-      use_unicode_icons = Yes
-      holiday_country = UnitedStates
-      start_week_day = 1
-      weekend_days = 6,7
 
       [Colors]
       color_today = 6
-      color_events = 4
-      color_days = 7
       color_day_names = 6
       color_weekends = 5
       color_weekend_names = 5
       color_hints = 5
       color_title = 4
-      color_calendar_header = 4
       color_calendar_border = 5
       color_active_pane = 6
       color_separator = 5
-      color_todo = 7
       color_done = 2
       color_important = 3
       color_deadlines = 1
       color_holidays = 3
       color_birthdays = 5
       color_time = 5
-      color_background = -1
 
       [Styles]
       bold_today = Yes

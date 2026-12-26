@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
+import os
 import re
 import subprocess
 import sys
-import time
+from itertools import chain
 
 
 def parse_outputs(query):
@@ -67,21 +68,20 @@ def layout_arguments(outputs):
     return arguments
 
 
-def watch(xrandr):
+def watch(xrandr, i3_msg, feh):
     previous = None
-    while True:
+    with subprocess.Popen([i3_msg, "-m", "-t", "subscribe", '["output"]'], stdout=subprocess.PIPE) as events:
         try:
-            query = subprocess.check_output([xrandr, "--query"], text=True, timeout=10)
-            outputs = parse_outputs(query)
-            if outputs != previous:
-                arguments = layout_arguments(outputs)
-                if arguments:
+            for _ in chain([None], events.stdout):
+                query = subprocess.check_output([xrandr, "--query"], text=True, timeout=10)
+                arguments = layout_arguments(parse_outputs(query))
+                if arguments and arguments != previous:
                     subprocess.run([xrandr, *arguments], check=True, timeout=10)
-                    previous = outputs
-        except (subprocess.SubprocessError, OSError) as error:
-            print(f"Monitor layout failed: {error}", file=sys.stderr, flush=True)
-        time.sleep(2)
+                previous = arguments
+                subprocess.run([feh, "--bg-fill", os.environ["WALLPAPER"]])
+        finally:
+            events.terminate()
 
 
 if __name__ == "__main__":
-    watch(sys.argv[1])
+    watch(*sys.argv[1:])

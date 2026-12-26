@@ -6,7 +6,7 @@ let
     runtimeInputs = with pkgs; [
       coreutils
       findutils
-      gnused
+      gawk
       jq
     ];
     text = builtins.readFile ../../../scripts/codexbar;
@@ -27,7 +27,7 @@ in
 
     script = "exec polybar top";
 
-    config = {
+    settings = {
       "settings" = {
         "screenchange-reload" = true;
         format-background = "#CC222222";
@@ -108,17 +108,7 @@ in
         format-charging = "󰂅 <ramp-capacity> <label-charging>";
         format-discharging = "<ramp-capacity> <label-discharging>";
         format-full = "󰁹 <label-full>";
-        ramp-capacity-0 = "󰂎";
-        ramp-capacity-1 = "󰁺";
-        ramp-capacity-2 = "󰁻";
-        ramp-capacity-3 = "󰁼";
-        ramp-capacity-4 = "󰁽";
-        ramp-capacity-5 = "󰁾";
-        ramp-capacity-6 = "󰁿";
-        ramp-capacity-7 = "󰂀";
-        ramp-capacity-8 = "󰂁";
-        ramp-capacity-9 = "󰂂";
-        ramp-capacity-10 = "󰁹";
+        ramp-capacity = [ "󰂎" "󰁺" "󰁻" "󰁼" "󰁽" "󰁾" "󰁿" "󰂀" "󰂁" "󰂂" "󰁹" ];
         label-charging = "%percentage%%";
         label-discharging = "%percentage%%";
         label-full = "100%";
@@ -142,9 +132,5 @@ in
     };
   };
 
-  systemd.user.services.polybar = {
-    Service.Type = lib.mkForce "simple";
-    Unit.PartOf = lib.mkForce [ "i3-session.target" ];
-    Install.WantedBy = lib.mkForce [ "i3-session.target" ];
-  };
+  systemd.user.services.polybar.Service.Type = lib.mkForce "simple";
 }

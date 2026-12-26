@@ -36,6 +36,8 @@
           ritwickdey.liveserver
           mshr-h.veriloghdl
           tamasfe.even-better-toml
+          mechatroner.rainbow-csv
+          daohong-emilio.yash
         ])
         ++ pkgs.vscode-utils.extensionsFromVscodeMarketplace [
           {
@@ -45,22 +47,10 @@
             sha256 = "sha256-s306AHMkUFPaG7ISIr0RscK/k6OVtniIG1CQprBx+cY=";
           }
           {
-            name = "rainbow-csv";
-            publisher = "mechatroner";
-            version = "3.24.1";
-            sha256 = "sha256-xZpK6pJNXnxudauzJihEi9VASRXi89+hn7vfF33qRgY=";
-          }
-          {
             name = "pioasm";
             publisher = "chris-hock";
             version = "1.0.0";
             sha256 = "sha256-OPDqDBefXQeRPqk24LoJ+wXsCvGO6bgJThRaeOZi5yY=";
-          }
-          {
-            name = "yash";
-            publisher = "daohong-emilio";
-            version = "0.3.1";
-            sha256 = "sha256-DentLM/XT7b7O4vptVcja9E8pQjiDPOLilo8wjTH0IE=";
           }
           {
             name = "cool-language-support";
@@ -68,16 +58,12 @@
             version = "0.2.0";
             sha256 = "sha256-5AS5BkFf6Lqv3h1KE3OYrPt6sZajqs6P//W6OFywTn4=";
           }
-        ]
-        ++ [
-          (pkgs.vscode-utils.buildVscodeExtension {
-            pname = "nbdiff-local-nbdiff-text";
+          {
+            publisher = "nbdiff-local";
+            name = "nbdiff-text";
             version = "0.1.1";
-            src = ./extensions/nbdiff-text-0.1.1.vsix;
-            vscodeExtPublisher = "nbdiff-local";
-            vscodeExtName = "nbdiff-text";
-            vscodeExtUniqueId = "nbdiff-local.nbdiff-text";
-          })
+            vsix = ./extensions/nbdiff-text-0.1.1.vsix;
+          }
         ];
 
       userSettings = {

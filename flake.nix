@@ -25,39 +25,25 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-    };
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
-  outputs =
-    {
-      nixpkgs,
-      sops-nix,
-      home-manager,
-      ...
-    }@inputs:
+  outputs = inputs:
     let
       host = "slim7i";
     in
     {
-      nixosConfigurations = {
-        ${host} = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          modules = [
-            (./host + "/${host}/configuration.nix")
-
-            sops-nix.nixosModules.sops
-
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-
-              home-manager.extraSpecialArgs = { inherit inputs host; };
-            }
-          ];
-        };
+      nixosConfigurations.${host} = inputs.nixpkgs.lib.nixosSystem {
+        modules = [
+          ./host/${host}/configuration.nix
+          inputs.sops-nix.nixosModules.sops
+          inputs.home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.extraSpecialArgs = { inherit inputs host; };
+          }
+        ];
       };
     };
 }

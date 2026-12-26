@@ -1,5 +1,3 @@
-{ ... }:
-
 {
   programs.ssh = {
     enable = true;
@@ -9,7 +7,6 @@
         AddKeysToAgent = "yes";
       };
       "github.com" = {
-        Hostname = "github.com";
         IdentityFile = "~/.ssh/git_id_ed25519";
         IdentitiesOnly = "yes";
       };

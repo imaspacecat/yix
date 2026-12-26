@@ -8,8 +8,7 @@ install -m755 "$ripgrep/bin/rg" "$bundle/codex-path/rg"
 install -m755 "$bubblewrap/bin/bwrap" \
   "$bundle/codex-resources/bwrap"
 
-printf '%s\n' "$manifest" \
-  > "$bundle/codex-package.json"
+cp "$upstream/libexec/codex/codex-package.json" "$bundle/"
 
 makeWrapper "$bundle/bin/codex" "$out/bin/codex" \
   --prefix PATH : "$bubblewrap/bin" \
@@ -17,6 +16,5 @@ makeWrapper "$bundle/bin/codex" "$out/bin/codex" \
 
 ln -s ../libexec/codex/bin/codex-code-mode-host \
   "$out/bin/codex-code-mode-host"
-ln -s ../libexec/codex/bin/logs_client "$out/bin/logs_client"
 
 cp -a "$upstream/share" "$out/share"

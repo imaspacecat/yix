@@ -3,13 +3,8 @@
 let
   reminderCli = pkgs.writeShellApplication {
     name = "reminders";
-    runtimeInputs = with pkgs; [
-      libnotify
-      python3
-    ];
-    text = ''
-      exec python3 ${../../scripts/reminders-cli} "$@"
-    '';
+    runtimeInputs = with pkgs; [ libnotify python3 ];
+    text = ''exec python3 ${../../scripts/reminders-cli} "$@"'';
   };
 
   hourlyReminder = pkgs.writeShellApplication {
@@ -37,7 +32,6 @@ in
     Timer = {
       OnCalendar = "*-*-* *:*:00";
       Persistent = true;
-      Unit = "reminders.service";
     };
     Install.WantedBy = [ "timers.target" ];
   };

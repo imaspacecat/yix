@@ -13,6 +13,5 @@
     icon = "signal-desktop";
     categories = [ "Network" "InstantMessaging" ];
     mimeType = [ "x-scheme-handler/sgnl" "x-scheme-handler/signalcaptcha" ];
-    terminal = false;
   };
 }

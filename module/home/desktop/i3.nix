@@ -4,12 +4,16 @@ let
   mod = "Mod4";
   wallpaper = "/home/spacecat/Downloads/totoro.jpeg";
 
-  wallpaperWatcher = pkgs.writeShellApplication {
-    name = "i3-wallpaper";
-    runtimeInputs = with pkgs; [ i3 feh util-linux ];
-    runtimeEnv.WALLPAPER = wallpaper;
-    text = builtins.readFile ../../../scripts/i3-wallpaper;
+  script = name: runtimeInputs: runtimeEnv: pkgs.writeShellApplication {
+    inherit name runtimeInputs runtimeEnv;
+    text = builtins.readFile (../../../scripts + "/${name}");
   };
+  focusedTitle = with pkgs; script "i3-focused-title" [ i3 jq util-linux ] { };
+  workspace = with pkgs; script "i3-workspace" [ i3 jq ] { };
+  lockScreen = with pkgs; script "lock-screen" [
+    coreutils imagemagick xdpyinfo gawk i3 jq i3lock
+  ] { WALLPAPER = wallpaper; };
+  sessionMenu = with pkgs; script "session-menu" [ rofi i3 systemd lockScreen ] { };
 
   inactiveColors = {
     border = "#444444";
@@ -18,56 +22,9 @@ let
     indicator = "#222222";
     childBorder = "#444444";
   };
-
-  focusedTitle = pkgs.writeShellApplication {
-    name = "i3-focused-title";
-    runtimeInputs = with pkgs; [ i3 jq util-linux ];
-    text = builtins.readFile ../../../scripts/i3-focused-title;
-  };
-
-  lockScreen = pkgs.writeShellApplication {
-    name = "lock-screen";
-    runtimeInputs = with pkgs; [
-      coreutils
-      imagemagick
-      xdpyinfo
-      gawk
-      i3
-      jq
-      i3lock
-    ];
-    runtimeEnv.WALLPAPER = wallpaper;
-    text = builtins.readFile ../../../scripts/lock-screen;
-  };
-
-  sessionMenu = pkgs.writeShellApplication {
-    name = "session-menu";
-    runtimeInputs = with pkgs; [
-      rofi
-      i3
-      systemd
-      lockScreen
-    ];
-    text = builtins.readFile ../../../scripts/session-menu;
-  };
-
-  workspace = pkgs.writeShellApplication {
-    name = "i3-workspace";
-    runtimeInputs = with pkgs; [ i3 jq ];
-    text = builtins.readFile ../../../scripts/i3-workspace;
-  };
-
-  findWindow = pkgs.writeShellApplication {
-    name = "find-window";
-    runtimeInputs = [ pkgs.rofi ];
-    text = ''
-      exec rofi -show window -show-icons
-    '';
-  };
-
 in
 {
-  home.packages = [ findWindow ];
+  systemd.user.services.monitor-layout.Service.Environment = [ "WALLPAPER=${wallpaper}" ];
 
   xsession.windowManager.i3 = {
     enable = true;
@@ -83,11 +40,6 @@ in
       fonts = {
         names = [ "JetBrainsMono Nerd Font" ];
         size = 10.0;
-      };
-
-      window = {
-        border = 2;
-        titlebar = true;
       };
 
       colors = {
@@ -111,30 +63,18 @@ in
         placeholder = inactiveColors;
       };
 
-      startup = [
-        {
-          command = "${focusedTitle}/bin/i3-focused-title";
-          always = true;
-          notification = false;
-        }
-        {
-          command = "${wallpaperWatcher}/bin/i3-wallpaper";
-          always = true;
-          notification = false;
-        }
-        {
-          command = "systemctl --user restart polybar.service";
-          always = true;
-          notification = false;
-        }
-      ];
+      startup = [{
+        command = "${focusedTitle}/bin/i3-focused-title";
+        always = true;
+        notification = false;
+      }];
 
       keybindings = lib.mkOptionDefault {
         "${mod}+t" = "exec alacritty";
         "${mod}+c" = "exec urxvt -name yazi -e yazi";
         "${mod}+d" = "exec rofi -show drun";
         "${mod}+Shift+d" = "exec ${pkgs.rofimoji}/bin/rofimoji --action copy --selector-args='-matching normal'";
-        "${mod}+Shift+f" = "exec ${findWindow}/bin/find-window";
+        "${mod}+Shift+f" = "exec rofi -show window";
         "${mod}+b" = "exec ${pkgs.rxvt-unicode}/bin/urxvt -name bluetooth -title Bluetooth -geometry 90x26 -e ${pkgs.bluetui}/bin/bluetui";
         "${mod}+Escape" = "exec ${sessionMenu}/bin/session-menu";
         "${mod}+q" = "kill";
@@ -152,7 +92,7 @@ in
         "${mod}+x" = "split h";
         "${mod}+z" = "split v";
 
-        "${mod}+Shift+e" = "exec i3-msg exit";
+        "${mod}+Shift+e" = "exit";
 
         "${mod}+Shift+s" = "exec screenshot";
         "Ctrl+${mod}+Shift+s" = "exec screenshot --full";

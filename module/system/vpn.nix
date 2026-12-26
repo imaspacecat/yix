@@ -1,8 +1,13 @@
 { lib, pkgs, ... }:
 
+let
+  ip = {
+    method = "auto";
+    dns-priority = -50;
+    dns-search = "~.;";
+  };
+in
 {
-  environment.systemPackages = [ pkgs.openconnect ];
-
   networking.networkmanager = {
     plugins = [ pkgs.networkmanager-openconnect ];
 
@@ -23,16 +28,8 @@
             cookie-flags = 2;
           };
           vpn-secrets."form:main:group_list" = group;
-          ipv4 = {
-            method = "auto";
-            dns-priority = -50;
-            dns-search = "~.;";
-          };
-          ipv6 = {
-            method = "auto";
-            dns-priority = -50;
-            dns-search = "~.;";
-          };
+          ipv4 = ip;
+          ipv6 = ip;
         })
         {
           "Illinois VPN (Split)" = "OpenConnect1 (Split)";

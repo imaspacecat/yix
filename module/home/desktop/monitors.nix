@@ -10,8 +10,8 @@
       After = [ "graphical-session-pre.target" ];
     };
     Service = {
-      ExecStart = "${pkgs.python3}/bin/python3 ${../../../scripts/monitor-layout} ${pkgs.xrandr}/bin/xrandr";
-      Restart = "on-failure";
+      ExecStart = "${pkgs.python3}/bin/python3 ${../../../scripts/monitor-layout} ${pkgs.xrandr}/bin/xrandr ${pkgs.i3}/bin/i3-msg ${pkgs.feh}/bin/feh";
+      Restart = "always";
       RestartSec = 3;
     };
     Install.WantedBy = [ "graphical-session.target" ];

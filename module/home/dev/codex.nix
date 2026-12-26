@@ -10,22 +10,11 @@ let
     hash = "sha256-nnlQ3wNipgi5X+fimRlgzKXyTMOypR7Sw3JzlTpt0hg=";
   };
 
-  manifest = builtins.toJSON {
-    layoutVersion = 1;
-    version = upstream.version;
-    target = pkgs.stdenv.hostPlatform.rust.rustcTarget;
-    variant = "codex";
-    entrypoint = "bin/codex";
-    resourcesDir = "codex-resources";
-    pathDir = "codex-path";
-  };
-
   codex = pkgs.runCommand "codex-${upstream.version}-fixed" {
     nativeBuildInputs = [ pkgs.makeWrapper ];
     meta = upstream.meta;
-    inherit upstream manifest;
-    ripgrep = pkgs.ripgrep;
-    bubblewrap = pkgs.bubblewrap;
+    inherit upstream;
+    inherit (pkgs) ripgrep bubblewrap;
   } (builtins.readFile ../../../scripts/build-codex);
 in
 {

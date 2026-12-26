@@ -1,12 +1,8 @@
-{ ... }:
-
 {
   services.picom = {
     enable = true;
     vSync = true;
     backend = "glx";
-    settings = {
-      unredir-if-possible = true;
-    };
+    settings.unredir-if-possible = true;
   };
 }

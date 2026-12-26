@@ -21,11 +21,10 @@ weekdays = {
 
 
 def load_reminders():
-    if not reminder_file.exists():
-        return {"reminders": []}
     try:
-        with reminder_file.open(encoding="utf-8") as source:
-            data = json.load(source)
+        data = json.loads(reminder_file.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {"reminders": []}
     except (OSError, json.JSONDecodeError) as error:
         raise SystemExit(f"reminders: could not read {reminder_file}: {error}")
     if not isinstance(data, dict) or not isinstance(data.get("reminders"), list):
@@ -40,8 +39,7 @@ def save_reminders(data):
     ) as target:
         json.dump(data, target, indent=2)
         target.write("\n")
-        temporary_file = pathlib.Path(target.name)
-    os.replace(temporary_file, reminder_file)
+    os.replace(target.name, reminder_file)
 
 
 def describe_schedule(reminder):
@@ -134,11 +132,11 @@ def add_reminder(args):
 
 def recurring_schedule(args):
     if re.fullmatch(r"\d+[mhdw]?", args.every.lower()):
-        start = interval_start(args)
+        now = datetime.datetime.now().astimezone()
         return {
             "frequency": "interval",
-            "date": start.date().isoformat(),
-            "time": start.strftime("%H:%M"),
+            "date": parse_date(args.on) if args.on else now.date().isoformat(),
+            "time": args.at or now.strftime("%H:%M"),
             "interval_minutes": parse_duration(args.every),
         }
     if args.every in {"day", "weekday"}:
@@ -154,14 +152,6 @@ def recurring_schedule(args):
             raise SystemExit("reminders: --every month requires --at and --on 1 through 31")
         return {"frequency": "monthly", "time": args.at, "days": [args.on]}
     raise SystemExit("reminders: --every must be a duration such as 25m, day, weekday, week, or month")
-
-
-def interval_start(args):
-    start_date = parse_date(args.on) if args.on else datetime.datetime.now().astimezone().date().isoformat()
-    start_time = args.at or datetime.datetime.now().astimezone().replace(second=0, microsecond=0).strftime("%H:%M")
-    return datetime.datetime.combine(
-        datetime.date.fromisoformat(start_date), datetime.time.fromisoformat(start_time)
-    )
 
 
 def due(reminder, now):
@@ -216,25 +206,16 @@ def check_reminders(_args):
             continue
 
         identity = json.dumps(reminder, sort_keys=True)
-        state_file = state_dir / f"{hashlib.sha256(identity.encode()).hexdigest()}-{now:%Y-%m-%d-%H:%M}"
-        if state_file.exists():
+        state_file = state_dir / hashlib.sha256(identity.encode()).hexdigest()
+        minute = now.strftime("%Y-%m-%d-%H:%M")
+        if state_file.exists() and state_file.read_text() == minute:
             continue
 
-        result = subprocess.run(
-            [
-                "notify-send",
-                "-u",
-                urgency,
-                "-t",
-                str(timeout * 1000),
-                reminder["title"],
-                reminder.get("description", ""),
-            ],
-            check=False,
-        )
-        if result.returncode == 0:
+        command = ["notify-send", "-u", urgency, "-t", str(timeout * 1000),
+                   reminder["title"], reminder.get("description", "")]
+        if subprocess.run(command).returncode == 0:
             state_dir.mkdir(parents=True, exist_ok=True)
-            state_file.touch()
+            state_file.write_text(minute)
 
 
 arguments = sys.argv[1:]
@@ -254,13 +235,9 @@ parser = argparse.ArgumentParser(
     formatter_class=argparse.RawDescriptionHelpFormatter,
 )
 parser.set_defaults(function=list_reminders)
-subparsers = parser.add_subparsers(dest="command")
-
-list_parser = subparsers.add_parser("list", help="list reminders")
-list_parser.set_defaults(function=list_reminders)
-
-check_parser = subparsers.add_parser("check", help=argparse.SUPPRESS)
-check_parser.set_defaults(function=check_reminders)
+subparsers = parser.add_subparsers()
+subparsers.add_parser("list", help="list reminders")
+subparsers.add_parser("check", help=argparse.SUPPRESS).set_defaults(function=check_reminders)
 
 delete_parser = subparsers.add_parser("delete", help="delete a reminder by ID")
 delete_parser.add_argument("identifier", type=int)
@@ -278,4 +255,7 @@ add_parser.add_argument("--timeout", type=int, default=300)
 add_parser.set_defaults(function=add_reminder)
 
 args = parser.parse_args(arguments)
-args.function(args)
+try:
+    args.function(args)
+except argparse.ArgumentTypeError as error:
+    parser.error(str(error))

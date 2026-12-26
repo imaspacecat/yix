@@ -3,7 +3,7 @@ workspaces=$(i3-msg -t get_workspaces | jq -c '[.[] | select(.num != -1)] | sort
 
 case "${1:-}" in
   new)
-    target=$(jq -r '[.[].num] as $ws | first(range(1; 20) | select(. as $n | ($ws | contains([$n]) | not))) // empty' <<< "$workspaces")
+    target=$(jq -r '[.[].num] as $ws | first(range(1; ($ws | length) + 2) | select(. as $n | ($ws | contains([$n]) | not))) // empty' <<< "$workspaces")
     ;;
   next|previous)
     target=$(jq -r --arg direction "$1" '
@@ -20,6 +20,7 @@ case "${1:-}" in
     exit 1
     ;;
 esac
+[[ -n "$target" ]] || exit 1
 
 if [[ "${2:-}" == "--move" ]]; then
   i3-msg "move container to workspace $target; workspace $target"

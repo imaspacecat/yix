@@ -1,8 +1,6 @@
 { pkgs, ... }:
 
 {
-  home.username = "spacecat";
-  home.homeDirectory = "/home/spacecat";
   home.packages = with pkgs; [
     fastfetch
     xclip
@@ -20,6 +18,7 @@
     discord-ptb
     tixati
     usbutils
+    prusa-slicer
     (writeShellApplication {
       name = "ambient-microphone";
       runtimeInputs = [ pulseaudio ffmpeg-headless pipewire systemd ];
